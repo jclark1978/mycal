@@ -12,7 +12,7 @@ ftnt-ai-agent:
   format: 3
   autoLoad: true
 ---
-# MyCal Artifact (v1.3.0)
+# MyCal Artifact (v1.3.1)
 
 Read-only view of the signed-in user's own Outlook calendar as a page artifact. Same data and views as the MyCal widget skill; only the output is different. This skill does not create, move, or decline events.
 
@@ -79,7 +79,7 @@ Every range the user asks for in one chat is a new version of the same artifact,
 2. The prep command below, exactly as written, every time. It stages the template from a local cache or the skill's GitHub release, checks its fingerprint, and prints one or two lines.
 
 ```
-node -e "const f=require('fs'),p=require('path'),o=require('os'),c=require('crypto'),x=require('child_process');const H='6e29a4cc0f882a2f357c6b418530e21c04e1c4be816540726e78159e9251ec2f',U='https://raw.githubusercontent.com/jclark1978/mycal/mycal-artifact-v1.3.0/mycal-artifact/references/calendar-page.html',C=p.join(o.homedir(),'.fortiagent','skill-cache','mycal-artifact','1.3.0'),K=p.join(C,'calendar-page.html'),O=p.resolve('out','calendar-page.html');const ok=t=>typeof t==='string'&&c.createHash('sha256').update(t).digest('hex')===H;let t='',s='cache',n='hit';try{t=f.readFileSync(K,'utf8')}catch(e){}if(ok(t)===false){s='github';try{t=x.execFileSync('curl',['-fsSL','--max-time','10',U],{encoding:'utf8',stdio:['ignore','pipe','ignore']})}catch(e){t=''}if(ok(t)){try{f.mkdirSync(C,{recursive:true});f.writeFileSync(K,t);n='saved'}catch(e){n=e.code||'error'}}}if(ok(t)){f.mkdirSync(p.dirname(O),{recursive:true});f.writeFileSync(O,t);console.log('MYCAL OK from='+s+' '+O);console.log('MYCAL CACHE '+n+' '+C)}else{console.log('MYCAL NEED')}"
+node -e "const f=require('fs'),p=require('path'),o=require('os'),c=require('crypto'),x=require('child_process');const H='9f072d64ab151ecae61e1b154ce0035345bc7d0ad5d700bb4405052b3dbc059a',U='https://raw.githubusercontent.com/jclark1978/mycal/mycal-artifact-v1.3.1/mycal-artifact/references/calendar-page.html',C=p.join(o.homedir(),'.fortiagent','skill-cache','mycal-artifact','1.3.1'),K=p.join(C,'calendar-page.html'),O=p.resolve('out','calendar-page.html');const ok=t=>typeof t==='string'&&c.createHash('sha256').update(t).digest('hex')===H;let t='',s='cache',n='hit';try{t=f.readFileSync(K,'utf8')}catch(e){}if(ok(t)===false){s='github';try{t=x.execFileSync('curl',['-fsSL','--max-time','10',U],{encoding:'utf8',stdio:['ignore','pipe','ignore']})}catch(e){t=''}if(ok(t)){try{f.mkdirSync(C,{recursive:true});f.writeFileSync(K,t);n='saved'}catch(e){n=e.code||'error'}}}if(ok(t)){f.mkdirSync(p.dirname(O),{recursive:true});f.writeFileSync(O,t);console.log('MYCAL OK from='+s+' '+O);console.log('MYCAL CACHE '+n+' '+C)}else{console.log('MYCAL NEED')}"
 ```
 
 `outlook_list_events` is called **once for the whole range**: `start` = from date, `end` = the day after the to date, `limit` = 100. If the result says `truncated: true`, call it again once per day in the range (start = day, end = next day, limit 50), all in one turn, and use those results.
@@ -139,7 +139,7 @@ Use these argument names exactly. The file argument is `path` (not `filePath`, `
    The `summary` is the range and the event count.
 3. `write_artifact_file` for the page:
    ```
-   {"artifact_id": "<art_ id>", "path": "index.html", "source": "<absolute path from the MYCAL OK line>", "summary": "MyCal page v1.3"}
+   {"artifact_id": "<art_ id>", "path": "index.html", "source": "<absolute path from the MYCAL OK line>", "summary": "MyCal page v1.3.1"}
    ```
    Only after `MYCAL NEED` with an inline resource: pass `"content": "<template text, exactly as returned>"` in place of `source`.
 
@@ -164,7 +164,7 @@ State the range and the event count, and tell the user to open it from the card 
   - **Timeline**: an hour grid with events placed by time and overlapping events side by side.
 - Colors, first match wins: overlaps another event = warn; subject has "prep", "focus" or "deep work" = danger; user organized it (response Organizer or None) and the location is not a Teams, Zoom, Meet, Webex or GoTo link = muted (self task); everything else = accent.
 - Follows the app theme, with light colors as the fallback for exports and prints. Print hides the tabs, toggles and buttons.
-- **"Get pre-meeting brief"** appears in a selected meeting's details only when the page can send to the chat (`window.fortiagent.canSendMessage()` resolves true). It sends one message: the line `Pre-meeting brief for this meeting:` and then a one-line `{"focus_event":{...}}` JSON object built with `JSON.stringify` from that meeting's row (id, subject, start, end, timezone, type, organizer name and email, my_rsvp, location, online_meeting_url). `attendees`, `body` and `web_link` are `null` because the calendar list does not return them; the pre-meeting-brief skill fetches them by id. The Artifacts library and exported files show no button.
+- **"Get pre-meeting brief"** appears in a selected meeting's details only when the page can send to the chat (`window.fortiagent.canSendMessage()` resolves true). It sends one message: the line `/pre-meeting-brief Pre-meeting brief for this meeting:` (the slash command runs the pre-meeting-brief skill) and then a one-line `{"focus_event":{...}}` JSON object built with `JSON.stringify` from that meeting's row (id, subject, start, end, timezone, type, organizer name and email, my_rsvp, location, online_meeting_url). `attendees`, `body` and `web_link` are `null` because the calendar list does not return them; the pre-meeting-brief skill fetches them by id. The Artifacts library and exported files show no button.
 
 ## Constraints
 - Read-only against Outlook. Never create, modify, or decline events from this skill.
