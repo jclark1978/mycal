@@ -12,7 +12,7 @@ ftnt-ai-agent:
   format: 3
   autoLoad: true
 ---
-# MyCal Artifact (v1.3.1)
+# MyCal Artifact (v1.4.0)
 
 Read-only view of the signed-in user's own Outlook calendar as a page artifact. Same data and views as the MyCal widget skill; only the output is different. This skill does not create, move, or decline events.
 
@@ -79,7 +79,7 @@ Every range the user asks for in one chat is a new version of the same artifact,
 2. The prep command below, exactly as written, every time. It stages the template from a local cache or the skill's GitHub release, checks its fingerprint, and prints one or two lines.
 
 ```
-node -e "const f=require('fs'),p=require('path'),o=require('os'),c=require('crypto'),x=require('child_process');const H='9f072d64ab151ecae61e1b154ce0035345bc7d0ad5d700bb4405052b3dbc059a',U='https://raw.githubusercontent.com/jclark1978/mycal/mycal-artifact-v1.3.1/mycal-artifact/references/calendar-page.html',C=p.join(o.homedir(),'.fortiagent','skill-cache','mycal-artifact','1.3.1'),K=p.join(C,'calendar-page.html'),O=p.resolve('out','calendar-page.html');const ok=t=>typeof t==='string'&&c.createHash('sha256').update(t).digest('hex')===H;let t='',s='cache',n='hit';try{t=f.readFileSync(K,'utf8')}catch(e){}if(ok(t)===false){s='github';try{t=x.execFileSync('curl',['-fsSL','--max-time','10',U],{encoding:'utf8',stdio:['ignore','pipe','ignore']})}catch(e){t=''}if(ok(t)){try{f.mkdirSync(C,{recursive:true});f.writeFileSync(K,t);n='saved'}catch(e){n=e.code||'error'}}}if(ok(t)){f.mkdirSync(p.dirname(O),{recursive:true});f.writeFileSync(O,t);console.log('MYCAL OK from='+s+' '+O);console.log('MYCAL CACHE '+n+' '+C)}else{console.log('MYCAL NEED')}"
+node -e "const f=require('fs'),p=require('path'),o=require('os'),c=require('crypto'),x=require('child_process');const H='ec22b9ae74679d0a9f08689ad274e5e74e11f1f7ba460a7413ec912c29f1a8b4',U='https://raw.githubusercontent.com/jclark1978/mycal/mycal-artifact-v1.4.0/mycal-artifact/references/calendar-page.html',C=p.join(o.homedir(),'.fortiagent','skill-cache','mycal-artifact','1.4.0'),K=p.join(C,'calendar-page.html'),O=p.resolve('out','calendar-page.html');const ok=t=>typeof t==='string'&&c.createHash('sha256').update(t).digest('hex')===H;let t='',s='cache',n='hit';try{t=f.readFileSync(K,'utf8')}catch(e){}if(ok(t)===false){s='github';try{t=x.execFileSync('curl',['-fsSL','--max-time','10',U],{encoding:'utf8',stdio:['ignore','pipe','ignore']})}catch(e){t=''}if(ok(t)){try{f.mkdirSync(C,{recursive:true});f.writeFileSync(K,t);n='saved'}catch(e){n=e.code||'error'}}}if(ok(t)){f.mkdirSync(p.dirname(O),{recursive:true});f.writeFileSync(O,t);console.log('MYCAL OK from='+s+' '+O);console.log('MYCAL CACHE '+n+' '+C)}else{console.log('MYCAL NEED')}"
 ```
 
 `outlook_list_events` is called **once for the whole range**: `start` = from date, `end` = the day after the to date, `limit` = 100. If the result says `truncated: true`, call it again once per day in the range (start = day, end = next day, limit 50), all in one turn, and use those results.
@@ -139,7 +139,7 @@ Use these argument names exactly. The file argument is `path` (not `filePath`, `
    The `summary` is the range and the event count.
 3. `write_artifact_file` for the page:
    ```
-   {"artifact_id": "<art_ id>", "path": "index.html", "source": "<absolute path from the MYCAL OK line>", "summary": "MyCal page v1.3.1"}
+   {"artifact_id": "<art_ id>", "path": "index.html", "source": "<absolute path from the MYCAL OK line>", "summary": "MyCal page v1.4"}
    ```
    Only after `MYCAL NEED` with an inline resource: pass `"content": "<template text, exactly as returned>"` in place of `source`.
 
@@ -157,7 +157,7 @@ If the page check after the `index.html` write shows "Calendar data did not load
 State the range and the event count, and tell the user to open it from the card in this chat or from the Artifacts library. Overlaps are flagged in the page; do not count or list them in the reply. Do not promise it opens beside the chat. Do not repeat the page contents.
 
 ## What the page does (reference only, no action needed)
-- Day tabs when more than one day is shown. Sat and Sun are hidden until the user ticks "Include weekends".
+- Day tabs when more than one day is shown, one row per week (Monday to Sunday), each labeled "Week of <Mon D>" when the range covers more than one week. Sat and Sun are hidden until the user ticks "Include weekends".
 - Three views, chosen with a toggle (the choice stays when switching days):
   - **Meetings** (default): event cards with start time, organizer, meeting app and response. An "Overlap" label on events that overlap. Click a card for details.
   - **Free time**: open slots between 8:00 and 18:00, "Good for deep work" on slots of 90 minutes or more, and total open time. Busy, Tentative and Out of Office block time. Free and Working Elsewhere do not.
