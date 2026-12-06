@@ -11,8 +11,8 @@ Skills that show your Outlook calendar in FortiAgent.
 The artifact page (`mycal-artifact/references/calendar-page.html`) is about 10 KB. Having the agent re-type it into a tool call took about 19 seconds per run. Instead, the skill runs one fixed `node` command that:
 
 1. Uses the cached copy in `~/.fortiagent/skill-cache/mycal-artifact/<version>/` if its SHA-256 matches.
-2. Otherwise downloads it from this repo's release branch (Node `fetch`, then `curl`), checks the SHA-256, and caches it.
-3. Copies it to `out/calendar-page.html` and prints `MYCAL OK from=<cache|github> <path>`.
+2. Otherwise downloads it with `curl` from this repo's release branch, checks the SHA-256, and caches it. (Node `fetch` was dropped in v1.1.1: inside FortiAgent it walks the macOS system certificates and took about 15 s.)
+3. Copies it to `out/calendar-page.html` and prints `MYCAL OK from=<cache|github> <path>`, then `MYCAL CACHE <hit|saved|error code> <cache folder>` for troubleshooting.
 
 The agent then passes that path to `write_artifact_file` as `source`, so the page never goes through the model. If both copies fail, it prints `MYCAL NEED` and the agent loads the page through the skill tool, as before.
 

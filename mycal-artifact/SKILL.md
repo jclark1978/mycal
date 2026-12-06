@@ -12,7 +12,7 @@ ftnt-ai-agent:
   format: 3
   autoLoad: true
 ---
-# MyCal Artifact (v1.1.0)
+# MyCal Artifact (v1.1.1)
 
 Read-only view of the signed-in user's own Outlook calendar as a page artifact. Same data and views as the MyCal widget skill; only the output is different. This skill does not create, move, or decline events.
 
@@ -76,10 +76,10 @@ Every range the user asks for in one chat is a new version of the same artifact,
 
 **New:** send both in the same turn. Do not wait for one before starting the next.
 1. `outlook_list_events`
-2. The prep command below, exactly as written, every time. It stages the template from a local cache or the skill's GitHub release, checks its fingerprint, and prints one line.
+2. The prep command below, exactly as written, every time. It stages the template from a local cache or the skill's GitHub release, checks its fingerprint, and prints one or two lines.
 
 ```
-node -e "const f=require('fs'),p=require('path'),o=require('os'),c=require('crypto'),x=require('child_process');const H='8f9281d6ab76045b74d5c04b533e41f7f99a6adf4c62e994a55783e7c2591ac1',U='https://raw.githubusercontent.com/jclark1978/mycal/mycal-artifact-v1.1.0/mycal-artifact/references/calendar-page.html',C=p.join(o.homedir(),'.fortiagent','skill-cache','mycal-artifact','1.1.0'),K=p.join(C,'calendar-page.html'),O=p.resolve('out','calendar-page.html');const ok=t=>typeof t==='string'&&c.createHash('sha256').update(t).digest('hex')===H;const put=(t,s)=>{f.mkdirSync(p.dirname(O),{recursive:true});f.writeFileSync(O,t);console.log('MYCAL OK from='+s+' '+O)};const curl=()=>{try{return x.execFileSync('curl',['-fsSL','--max-time','10',U],{encoding:'utf8',stdio:['ignore','pipe','ignore']})}catch(e){return ''}};let t='';try{t=f.readFileSync(K,'utf8')}catch(e){}if(ok(t)){put(t,'cache')}else{Promise.resolve().then(()=>fetch(U,{signal:AbortSignal.timeout(8000)})).then(r=>r.ok?r.text():'').catch(()=>'').then(t=>ok(t)?t:curl()).then(t=>{if(ok(t)){try{f.mkdirSync(C,{recursive:true});f.writeFileSync(K,t)}catch(e){}put(t,'github')}else{console.log('MYCAL NEED')}})}"
+node -e "const f=require('fs'),p=require('path'),o=require('os'),c=require('crypto'),x=require('child_process');const H='8f9281d6ab76045b74d5c04b533e41f7f99a6adf4c62e994a55783e7c2591ac1',U='https://raw.githubusercontent.com/jclark1978/mycal/mycal-artifact-v1.1.0/mycal-artifact/references/calendar-page.html',C=p.join(o.homedir(),'.fortiagent','skill-cache','mycal-artifact','1.1.0'),K=p.join(C,'calendar-page.html'),O=p.resolve('out','calendar-page.html');const ok=t=>typeof t==='string'&&c.createHash('sha256').update(t).digest('hex')===H;let t='',s='cache',n='hit';try{t=f.readFileSync(K,'utf8')}catch(e){}if(ok(t)===false){s='github';try{t=x.execFileSync('curl',['-fsSL','--max-time','10',U],{encoding:'utf8',stdio:['ignore','pipe','ignore']})}catch(e){t=''}if(ok(t)){try{f.mkdirSync(C,{recursive:true});f.writeFileSync(K,t);n='saved'}catch(e){n=e.code||'error'}}}if(ok(t)){f.mkdirSync(p.dirname(O),{recursive:true});f.writeFileSync(O,t);console.log('MYCAL OK from='+s+' '+O);console.log('MYCAL CACHE '+n+' '+C)}else{console.log('MYCAL NEED')}"
 ```
 
 `outlook_list_events` is called **once for the whole range**: `start` = from date, `end` = the day after the to date, `limit` = 100. If the result says `truncated: true`, call it again once per day in the range (start = day, end = next day, limit 50), all in one turn, and use those results.
@@ -88,7 +88,7 @@ Read the prep command's output line:
 
 | Output | What to do |
 |---|---|
-| `MYCAL OK from=cache <path>` or `MYCAL OK from=github <path>` | The template is staged at `<path>`. Use that exact absolute path as `source` in step 5. |
+| `MYCAL OK from=cache <path>` or `MYCAL OK from=github <path>` | The template is staged at `<path>` (everything after `from=...` and one space; it may contain spaces). Use that exact absolute path as `source` in step 5. The second line, `MYCAL CACHE ...`, is for troubleshooting; no action needed. |
 | `MYCAL NEED` (or the command fails) | Load this skill's resource `references/calendar-page.html` with the skill tool (bare name `calendar-page.html` if that is refused). Inline result: check it starts with `<!DOCTYPE html>`, then pass the text as `content` in step 5. Saved result: extract it with the command below and pass `out/calendar-page.html` as `source`. If both resource names fail, stop and tell the user the template could not be loaded. |
 
 Extract command for a saved resource result (use the tool-output file from the resource call, not one saved when the skill itself loaded; those hold SKILL.md):
