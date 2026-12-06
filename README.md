@@ -4,7 +4,7 @@ Skills that show your Outlook calendar in FortiAgent.
 
 | Folder | Skill | Output |
 |---|---|---|
-| `mycal-artifact/` | MyCal Artifact (`/mycal-artifact`) | A page artifact titled "My Calendar", with day tabs, Meetings / Free time / Timeline views and a "Create a pre-meeting brief" button (runs `/pre-meeting-brief` for that meeting) |
+| `mycal-artifact/` | MyCal Artifact (`/mycal-artifact`) | A page artifact titled "My Calendar", with day tabs, Meetings / Free time / Timeline views and a "Get pre-meeting brief" button (sends a `focus_event` JSON request to the Pre-Meeting Brief skill) |
 
 ## How MyCal Artifact loads its page
 
